@@ -50,11 +50,8 @@ public static class Program
         }
     }
 
-    private static void OpenUrl(string url, string prompt)
+    private static void OpenUrl(string url)
     {
-        if (MessageBox.Show(prompt, "Open in Browser?", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.No)
-            return;
-
         using Process? p = Process.Start(new ProcessStartInfo
         {
             FileName = url,
@@ -86,7 +83,7 @@ public static class Program
         if (!info.Exists)
             return;
 
-        //Check if the file has been scanned before.
+        // Check if the file has been scanned before.
         FileReport? report = await virusTotal.GetFileReportAsync(info);
 
         if (report == null || report.ResponseCode != FileReportResponseCode.Present)
@@ -102,7 +99,7 @@ public static class Program
                 }
 
                 string sha256 = result.Permalink.Substring(2, 64);
-                OpenUrl($"https://www.virustotal.com/gui/file/{sha256}/detection/{result.Permalink}", "File new to VirusTotal. Open in browser?");
+                OpenUrl($"https://www.virustotal.com/gui/file/{sha256}/detection/{result.Permalink}");
             }
             catch (RateLimitException)
             {
@@ -122,7 +119,7 @@ public static class Program
             if (string.IsNullOrEmpty(report.Permalink))
                 WriteError("No permalink associated with the file. Cannot open URL.");
             else
-                OpenUrl(report.Permalink, $"Results: {report.Positives}/{report.Total} positive hits.\nLast scanned: {report.ScanDate:dd MMM yyyy} ({(DateTime.Now - report.ScanDate).Days} days ago).\nOpen in browser?");
+                OpenUrl(report.Permalink);
         }
     }
 }

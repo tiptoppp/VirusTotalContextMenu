@@ -1,5 +1,14 @@
 # VirusTotal Context Menu - Right click on a file to scan it.
 
+### Modifications in this fork
+This is a fork of [Genbox/VirusTotalContextMenu](https://github.com/Genbox/VirusTotalContextMenu) with two changes:
+
+* **Updated icon:** Replaced the original icon with the current official VirusTotal logo so it stays sharp and properly scaled in the context menu.
+  <br><img src="https://i.ibb.co/jXdcrZt/Virus-Total.png" alt="New VirusTotal icon" width="64" height="64">
+* **Direct browser opening:** Removed the confirmation popup prompt before opening the scan report, so detailed VirusTotal results open directly in the default browser.
+
+---
+
 ### Features
 * Based on VirusTotalNet (https://github.com/Genbox/VirusTotalNet) to get reports and scanning the files.
 

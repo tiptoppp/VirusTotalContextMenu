@@ -3,9 +3,13 @@
 ### Modifications in this fork
 This is a fork of [Genbox/VirusTotalContextMenu](https://github.com/Genbox/VirusTotalContextMenu) with two changes:
 
-* **Updated icon:** Replaced the original icon with the current official VirusTotal logo so it stays sharp and properly scaled in the context menu.
-  <br><img src="https://i.ibb.co/jXdcrZt/Virus-Total.png" alt="New VirusTotal icon" width="64" height="64">
-* **Direct browser opening:** Removed the confirmation popup prompt before opening the scan report, so detailed VirusTotal results open directly in the default browser.
+* **Configurable browser opening mode:** Added a prompt during registration allowing users to choose between:
+  * **Confirmation popup (`Yes`):** Shows a summary window with detection counts and last scan date before asking whether to open the report in the browser.
+  * **Direct opening (`No`):** Opens detailed scan results immediately in the default browser.
+  <br><img src="https://i.ibb.co/ynGqrSN6/Browser-Opening-Mode.png" alt="Browser opening mode selector" width="391">
+  
+* **Updated icon:** Replaced the original icon (which appeared pixelated in the context menu) with the current official VirusTotal logo so it stays sharp and properly scaled.
+  <br><img src="https://i.ibb.co/SDGCPwfy/Context-menu.png" alt="Context menu preview" width="299">
 
 ---
 

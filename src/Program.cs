@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Text;
 using Newtonsoft.Json.Linq;
 using VirusTotalNet;
 using VirusTotalNet.Exceptions;
@@ -32,7 +33,9 @@ public static class Program
             {
                 if (MessageBox.Show("VirusTotal Context Menu is currently not registered.\nRegister it?", "VirusTotal Context Menu Registration", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
                 {
-                    FileShellExtension.Register(FileType, KeyName, MenuText, $"\"{Environment.ProcessPath}\" \"%L\"", Environment.ProcessPath!);
+                    bool showPrompt = MessageBox.Show("Do you want a confirmation popup showing scan results before opening the browser?\n\nYes: Show popup first\nNo: Open browser directly", "Browser Opening Mode", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes;
+                    string command = showPrompt ? $"\"{Environment.ProcessPath}\" \"%L\" --prompt" : $"\"{Environment.ProcessPath}\" \"%L\"";
+                    FileShellExtension.Register(FileType, KeyName, MenuText, command, Environment.ProcessPath!);
                     WriteSuccess($"The '{KeyName}' shell extension was registered.");
                 }
             }
@@ -41,7 +44,8 @@ public static class Program
         {
             try
             {
-                await VirusScanFile(args[0]);
+                bool showPrompt = args.Length > 1 && args[1] == "--prompt";
+                await VirusScanFile(args[0], showPrompt);
             }
             catch (Exception e)
             {
@@ -50,8 +54,11 @@ public static class Program
         }
     }
 
-    private static void OpenUrl(string url)
+    private static void OpenUrl(string url, string prompt, bool showPrompt)
     {
+        if (showPrompt && MessageBox.Show(prompt, "Open in Browser?", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.No)
+            return;
+
         using Process? p = Process.Start(new ProcessStartInfo
         {
             FileName = url,
@@ -62,7 +69,7 @@ public static class Program
     private static void WriteError(string error) => MessageBox.Show(error, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
     private static void WriteSuccess(string message) => MessageBox.Show(message, "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
 
-    private static async Task VirusScanFile(string filePath)
+    private static async Task VirusScanFile(string filePath, bool showPrompt)
     {
         string path = Path.Combine(Path.GetDirectoryName(Environment.ProcessPath)!, "appsettings.json");
 
@@ -92,14 +99,15 @@ public static class Program
             {
                 ScanResult result = await virusTotal.ScanFileAsync(info);
 
-                if (result.Permalink.Length < 66)
+                if (string.IsNullOrEmpty(result.MD5) || result.ScanId.Length < 66)
                 {
-                    WriteError($"Invalid scan ID received from VirusTotal: {result.Permalink}");
+                    WriteError($"Invalid scan ID received from VirusTotal: {result.ScanId}");
                     return;
                 }
 
-                string sha256 = result.Permalink.Substring(2, 64);
-                OpenUrl($"https://www.virustotal.com/gui/file/{sha256}/detection/{result.Permalink}");
+                string timestamp = result.ScanId.Split('-').Last();
+                string analysisId = Convert.ToBase64String(Encoding.UTF8.GetBytes($"{result.MD5}:{timestamp}"));
+                OpenUrl($"https://www.virustotal.com/gui/file-analysis/{analysisId}", "File new to VirusTotal. Open in browser?", showPrompt);
             }
             catch (RateLimitException)
             {
@@ -119,7 +127,7 @@ public static class Program
             if (string.IsNullOrEmpty(report.Permalink))
                 WriteError("No permalink associated with the file. Cannot open URL.");
             else
-                OpenUrl(report.Permalink);
+                OpenUrl(report.Permalink, $"Results: {report.Positives}/{report.Total} positive hits.\nLast scanned: {report.ScanDate:dd MMM yyyy} ({(DateTime.Now - report.ScanDate).Days} days ago).\nOpen in browser?", showPrompt);
         }
     }
 }
